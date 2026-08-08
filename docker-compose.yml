@@ -1,0 +1,23 @@
+# Docker-compose에서 제일 안정적인 버전
+version: '3.8'
+
+services:
+# postgres 16버전을 가지고 온다. (alpine는 경량화한 버전)
+  image: postgres:16-alpine
+  container_name: trip-pocket-container
+  # 재부팅되거나 DB에러로 인해 멈췄을 때 다시 켜주는 기능
+  restart: always
+  ports:
+    - "${POSTGRES_PORT}:5432"
+  # PostgreSQL 실행시 필요한 초기 설정
+  environment:
+    POSTGRES_DB: ${POSTGRES_DB}
+    POSTGRES_USER: ${POSTGRES_USER}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+  # Docker 컨테이너는 삭제되면 내부 데이터가 전부 사라지기 때문에
+  # 컨테이너 내부 데이터 경로를 내 컴퓨터의 안전한 저장공간과 동기화 시켜두는 설정
+  volumes:
+    - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
